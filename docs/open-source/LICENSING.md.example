@@ -1,0 +1,53 @@
+# TeaGit licensing — DRAFT FOR REVIEW, NOT AN EFFECTIVE LICENSE GRANT
+
+Do not publish this template as the project's operative license notice.
+Resolve the items in README.md, replace the rightsholder placeholder, and
+have the relevant rightsholders adopt the notice before removing this banner.
+
+## Original TeaGit contributions
+
+Copyright (C) 2026 <RIGHTSHOLDER_NAME_OR_GITHUB_HANDLE>
+
+Except for third-party materials identified in the accompanying notices or
+individual files, TeaGit's original code, documentation and artwork are
+licensed under version 3 of the GNU General Public License, as published by
+the Free Software Foundation. See LICENSE for the unmodified license text.
+
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+more details.
+
+## Proposed additional permission under GNU GPL version 3 section 7
+
+The copyright holders who adopt this notice grant, solely for the portions
+of TeaGit for which they have authority to grant this permission, additional
+permission to link or combine those portions with the EPL-1.0-covered
+COIN-OR libraries included in the OGDF source tree at revision
+17f045b131851f5d32af184d5a7a864cec2bfc27, and to convey the resulting work.
+This permission is conditional on compliance with GNU GPL version 3 for the
+covered TeaGit portions and the applicable licenses of all other portions.
+
+Corresponding Source supplied for such a combination must include the
+source code for the COIN-OR portions used in the combination, including any
+modifications, under their applicable licenses.
+
+This additional permission does not relicense COIN-OR or any other third-party
+work, and does not grant additional permissions on behalf of TortoiseGit,
+TortoiseSVN, OGDF, or any other third-party copyright holder. The permissions
+needed for any such code must come from its own applicable license or holder.
+
+## Third-party materials and provenance
+
+Third-party materials retain their own copyrights and licenses. See
+Resources/THIRD_PARTY_NOTICES.txt, Resources/NOTICE_TORTOISEGIT.txt and the
+original notices in Vendor/ogdf and any copied or adapted source files.
+
+OGDF allows GNU GPL version 2 OR version 3 with the exceptions in its own
+LICENSE.txt. This project notice does not convert that grant into permission
+to use arbitrary future GPL versions, nor does it extend OGDF's exceptions
+to unrelated code.
+
+TeaGit is an independent project inspired by TortoiseGit. It is not an
+official TortoiseGit or TortoiseSVN product and is not affiliated with or
+endorsed by those projects. No trademark license is granted by this notice.

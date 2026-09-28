@@ -1,0 +1,21 @@
+{
+  "engine": "Native OGDF",
+  "ogdfRevision": "17f045b131851f5d32af184d5a7a864cec2bfc27",
+  "tortoiseGitRevision": "acc10fc20afe36aabc4afbc5f1af33f31acae32e",
+  "source": "https://github.com/ogdf/ogdf/tree/17f045b131851f5d32af184d5a7a864cec2bfc27",
+  "license": "GPL-2.0-or-GPL-3.0 with upstream linking exceptions; COIN-OR EPL-1.0",
+  "algorithms": [
+    "SugiyamaLayout",
+    "OptimalRanking",
+    "MedianHeuristic",
+    "FastHierarchyLayout"
+  ],
+  "parameters": {
+    "layerDistance": 30,
+    "nodeDistance": 25,
+    "otherSettings": "unmodified upstream defaults"
+  },
+  "sourceFilesVerified": 1866,
+  "sourceManifest": "Vendor/ogdf-source-sha256.json",
+  "execution": "Native universal static library; no JavaScript runtime or post-layout rerouting."
+}

@@ -1,0 +1,30 @@
+name: Source checks and macOS build
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check tracked source and dependencies
+        run: python3 Tools/prepare_public.py --staged
+      - name: Test publication guard
+        run: python3 -m unittest discover -s Tests -p 'test_public_source.py'
+      - name: Install build dependency
+        run: command -v cmake >/dev/null || brew install cmake
+      - name: Check developer build environment
+        run: make doctor
+      - name: Build universal macOS application
+        run: make
+      - name: Verify application signature
+        run: codesign --verify --deep --strict build/TeaGit.app
+      # AppKit window tests run in a local logged-in desktop session (make check).
+      # This workflow needs no repository secret and does not publish a release.

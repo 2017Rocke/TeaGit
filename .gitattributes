@@ -1,0 +1,6 @@
+# Preserve the exact vendored upstream bytes, including line endings.
+# The dependency checksum manifest relies on these bytes.
+Vendor/ogdf/** -text
+
+*.png binary
+*.icns binary

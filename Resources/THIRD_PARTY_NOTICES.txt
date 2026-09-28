@@ -1,0 +1,75 @@
+TeaGit third-party notices
+
+This file records third-party sources and their existing license terms.
+It does not select a license for TeaGit's original contributions or certify
+that all permissions needed to distribute a combined executable have been
+obtained. See docs/open-source/README.md in the source distribution.
+
+OGDF — Open Graph Drawing Framework
+Revision: 17f045b131851f5d32af184d5a7a864cec2bfc27
+https://github.com/ogdf/ogdf
+This is the unmodified OGDF submodule revision of TortoiseGit
+acc10fc20afe36aabc4afbc5f1af33f31acae32e.
+OGDF is licensed under GNU GPL version 2 or 3, with the linking
+exceptions reproduced in LICENSE_OGDF.txt. See LICENSE_GPL_v2.txt
+and LICENSE_GPL_v3.txt for the corresponding license text.
+The version choice is 2 OR 3, not an unrestricted "or later" grant.
+Original copyright notices are retained in Vendor/ogdf; see its README.md
+and individual source-file headers for copyright holders and contributors.
+
+COIN-OR libraries bundled with OGDF
+https://github.com/coin-or
+Licensed under the Eclipse Public License 1.0. The license is
+included as LICENSE_COIN_EPL_1.html; original copyright notices
+are retained in Vendor/ogdf/src/coin and Vendor/ogdf/include/coin.
+The bundled tree includes Clp, CoinUtils, Osi and OsiClp. OGDF expressly
+permits linking with Osi and the libraries described in LICENSE_OGDF.txt.
+This exception is an upstream permission for OGDF; it must not be assumed
+to grant additional permission for other authors' GPL-covered code.
+
+Other components included in the OGDF source distribution
+ABACUS: LGPL 2.1 or later; see LICENSE_LGPL_v2.1.txt.
+MiniSat, pugixml and Backward: MIT.
+Bandit (upstream tests): MIT.
+Snowhouse (upstream tests): Boost Software License 1.0.
+TinyDir (upstream tests): BSD 2-clause.
+Original license texts and notices for these components are reproduced
+in LICENSE_OGDF_COMPONENTS.txt and retained in the vendored source tree.
+This list does not imply that all these components are linked into TeaGit.
+
+Corresponding unmodified dependency source and build configuration
+are included in the TeaGit project at Vendor/ogdf and Makefile.
+This notice does not designate TeaGit itself as MIT-licensed.
+OGDF's license requires GPL compliance for distribution of linked
+executables, subject to its stated exceptions.
+
+TortoiseGit reference source
+https://github.com/TortoiseGit/TortoiseGit
+Revision: acc10fc20afe36aabc4afbc5f1af33f31acae32e
+TeaGit's native adapter and AppKit controls were implemented by
+reference to its revision graph behavior and OGDF configuration.
+The project's top-level license says GPL v2 unless otherwise stated.
+The six reference files identified in NOTICE_TORTOISEGIT.txt explicitly
+allow GPL v2 or, at the recipient's option, any later version.
+Their original TortoiseGit and, where present, TortoiseSVN copyright
+headers are reproduced in NOTICE_TORTOISEGIT.txt. The upstream project
+license is reproduced in LICENSE_TORTOISEGIT.txt.
+Reference source paths and the pinned upstream revision are recorded in
+docs/open-source/README.md; the original notices are reproduced here in
+NOTICE_TORTOISEGIT.txt. Internal development snapshots are not required
+inputs to the TeaGit build and are excluded from the public source export.
+The Windows executable and its MFC/GDI+ UI are not bundled in TeaGit.app.
+Attribution alone is not a substitute for complying with the licenses of
+any copied or adapted code. This notice does not establish that the
+TeaGit implementation is independent of all upstream copyrightable code.
+
+Git runtime
+TeaGit invokes the user's /usr/bin/git; this build does not bundle a Git
+executable. Redistributors who add a Git executable must also satisfy
+the license and corresponding-source obligations of that distribution.
+
+Independent project
+TeaGit is an independent macOS project inspired by TortoiseGit. It is not
+an official TortoiseGit or TortoiseSVN release and is not affiliated with
+or endorsed by those projects. Project names identify the relevant
+upstream works; no trademark license or endorsement is implied.

@@ -1,0 +1,16 @@
+# Optional local build settings. Copy this file to config.local.mk.
+# config.local.mk is ignored by Git and excluded from the public source export.
+# TeaGit needs no API key or password to build or browse local repositories.
+
+# Default: build for both Apple Silicon and Intel.
+ARCHS = arm64 x86_64
+
+# CMake must be installed separately and available on PATH.
+CMAKE = cmake
+
+# Reduce this value if the first OGDF build uses too much memory.
+BUILD_JOBS = 6
+
+# For a faster development build, replace ARCHS above with arm64 (Apple Silicon)
+# or x86_64 (Intel). After changing ARCHS, remove the generated build directory
+# and rebuild. Never store passwords, tokens or signing keys in this file.
