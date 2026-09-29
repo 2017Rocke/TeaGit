@@ -181,7 +181,13 @@ static NSData *TGGraphExportData(TGGraphCanvasView *view, NSString *ext) {
 - (void)compareSelectedGraph:(id)sender { (void)sender;if(self.graphSecondCommit) [self openRevisionBrowserWithOther:self.graphSecondCommit.oid]; }
 - (void)compareGraphWithHEAD:(id)sender { (void)sender;[self openRevisionBrowserWithOther:@"HEAD"]; }
 - (void)compareGraphWithWorktree:(id)sender { (void)sender;[self openRevisionBrowserWithOther:@""]; }
-- (void)showGraphLog:(id)sender { (void)sender;if(self.graphSelectedCommit) [self runGraphRead:@[@"log",@"--no-color",@"--format=fuller",self.graphSelectedCommit.oid,@"--"] title:@"提交日志"]; }
+- (void)showGraphLog:(id)sender {
+    (void)sender; TGCommit *commit = self.graphSelectedCommit; if (!commit || !self.service) return;
+    TGRef *ref = TGNodeRefs(commit,self.graphView.model).firstObject;
+    TGCommitLogBrowser *browser = [[TGCommitLogBrowser alloc] initWithService:self.service revision:commit.oid label:ref.name ?: commit.shortOID];
+    if (!self.graphBrowsers) self.graphBrowsers = [NSMutableArray array];
+    [self.graphBrowsers addObject:browser]; browser.window.delegate = self; [browser showWindow:nil];
+}
 - (void)browseGraphRevision:(id)sender { (void)sender;[self openRevisionBrowserWithOther:nil]; }
 - (void)copyGraphOID:(id)sender { (void)sender;if (!self.graphSelectedCommit) return;[NSPasteboard.generalPasteboard clearContents];[NSPasteboard.generalPasteboard setString:self.graphSelectedCommit.oid forType:NSPasteboardTypeString]; }
 - (void)copyGraphRefs:(id)sender { (void)sender;if (!self.graphSelectedCommit) return;[NSPasteboard.generalPasteboard clearContents];[NSPasteboard.generalPasteboard setString:(self.graphSelectedCommit.refs.count?[[self.graphSelectedCommit.refs valueForKey:@"name"] componentsJoinedByString:@"\n"]:self.graphSelectedCommit.oid) forType:NSPasteboardTypeString]; }

@@ -19,6 +19,7 @@ OGDF_INCLUDES := -isystem Vendor/ogdf/include -isystem $(OGDF_BUILD)/include/ogd
 OGDF_LIBRARIES := $(OGDF_BUILD)/libOGDF.a $(OGDF_BUILD)/libCOIN.a
 APP_ICON := Resources/TeaGit.icns
 LAYOUT_RESOURCES := $(sort $(wildcard Resources/*) $(APP_ICON))
+APP_SOURCES := Sources/main.m Sources/TGGraphLayout.h Sources/TGGraphTools.inc Sources/TGRevisionBrowser.inc Sources/TGDiffPresentation.inc Sources/TGCommitLog.inc
 
 .PHONY: all clean run self-test check icon public-check public-source doctor
 all: $(MACOS_DIR)/$(APP_NAME)
@@ -38,7 +39,7 @@ $(OGDF_BUILD)/libOGDF.a:
 $(BUILD_DIR)/TGGraphLayout.o: Sources/TGGraphLayout.mm Sources/TGGraphLayout.h $(OGDF_BUILD)/libOGDF.a
 	clang++ $(CFLAGS) -std=c++17 $(OGDF_INCLUDES) -c $< -o $@
 
-$(BUILD_DIR)/main.o: Sources/main.m Sources/TGGraphLayout.h Sources/TGGraphTools.inc Sources/TGRevisionBrowser.inc Sources/TGDiffPresentation.inc
+$(BUILD_DIR)/main.o: $(APP_SOURCES)
 	mkdir -p $(BUILD_DIR)
 	clang $(CFLAGS) -c $< -o $@
 
@@ -57,26 +58,34 @@ self-test: all
 	@if [ -z "$(REPO)" ]; then echo "Usage: make self-test REPO=/path/to/repository"; exit 2; fi
 	$(MACOS_DIR)/$(APP_NAME) --self-test "$(REPO)"
 
-$(BUILD_DIR)/GraphLayoutTests.o: Tests/GraphLayoutTests.m Sources/main.m Sources/TGGraphLayout.h Sources/TGGraphTools.inc Sources/TGRevisionBrowser.inc Sources/TGDiffPresentation.inc Makefile
+$(BUILD_DIR)/GraphLayoutTests.o: Tests/GraphLayoutTests.m $(APP_SOURCES) Makefile
 	mkdir -p $(BUILD_DIR)
 	clang $(CFLAGS) -c $< -o $@
 
 $(BUILD_DIR)/GraphLayoutTests: $(BUILD_DIR)/GraphLayoutTests.o $(BUILD_DIR)/TGGraphLayout.o
 	clang++ $(CFLAGS) $^ $(OGDF_LIBRARIES) -o $@ $(LDFLAGS)
 
-$(BUILD_DIR)/WindowLifecycleTests.o: Tests/WindowLifecycleTests.m Sources/main.m Sources/TGGraphLayout.h Sources/TGGraphTools.inc Sources/TGRevisionBrowser.inc Sources/TGDiffPresentation.inc Makefile
+$(BUILD_DIR)/WindowLifecycleTests.o: Tests/WindowLifecycleTests.m $(APP_SOURCES) Makefile
 	mkdir -p $(BUILD_DIR)
 	clang $(CFLAGS) -c $< -o $@
 
 $(BUILD_DIR)/WindowLifecycleTests: $(BUILD_DIR)/WindowLifecycleTests.o $(BUILD_DIR)/TGGraphLayout.o
 	clang++ $(CFLAGS) $^ $(OGDF_LIBRARIES) -o $@ $(LDFLAGS)
 
-check: $(BUILD_DIR)/GraphLayoutTests $(BUILD_DIR)/WindowLifecycleTests
+$(BUILD_DIR)/CommitLogTests.o: Tests/CommitLogTests.m $(APP_SOURCES) Makefile
+	mkdir -p $(BUILD_DIR)
+	clang $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/CommitLogTests: $(BUILD_DIR)/CommitLogTests.o $(BUILD_DIR)/TGGraphLayout.o
+	clang++ $(CFLAGS) $^ $(OGDF_LIBRARIES) -o $@ $(LDFLAGS)
+
+check: $(BUILD_DIR)/GraphLayoutTests $(BUILD_DIR)/WindowLifecycleTests $(BUILD_DIR)/CommitLogTests
 	$(BUILD_DIR)/GraphLayoutTests
 	$(BUILD_DIR)/WindowLifecycleTests
+	$(BUILD_DIR)/CommitLogTests
 
 clean:
-	rm -rf $(APP_BUNDLE) $(BUILD_DIR)/main.o $(BUILD_DIR)/TGGraphLayout.o $(BUILD_DIR)/GraphLayoutTests.o $(BUILD_DIR)/GraphLayoutTests $(BUILD_DIR)/WindowLifecycleTests.o $(BUILD_DIR)/WindowLifecycleTests
+	rm -rf $(APP_BUNDLE) $(BUILD_DIR)/main.o $(BUILD_DIR)/TGGraphLayout.o $(BUILD_DIR)/GraphLayoutTests.o $(BUILD_DIR)/GraphLayoutTests $(BUILD_DIR)/WindowLifecycleTests.o $(BUILD_DIR)/WindowLifecycleTests $(BUILD_DIR)/CommitLogTests.o $(BUILD_DIR)/CommitLogTests
 
 public-check:
 	python3 Tools/prepare_public.py --check
