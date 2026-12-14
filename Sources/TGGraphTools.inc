@@ -140,6 +140,7 @@ static NSData *TGGraphExportData(TGGraphCanvasView *view, NSString *ext) {
 - (TGCommit *)graphSecondCommit { NSInteger i=self.graphView.secondarySelectedRow;return i>=0 && i<(NSInteger)self.graphView.model.commits.count?self.graphView.model.commits[i]:nil; }
 - (BOOL)validateMenuItem:(NSMenuItem *)item {
     SEL a=item.action;
+    if (a==@selector(compareTwoFiles:)) return YES;
     if (a==@selector(toggleGraphOverview:)) item.state=self.graphOverview.hidden?NSControlStateValueOff:NSControlStateValueOn;
     if (a==@selector(toggleGraphArrows:)) item.state=self.graphView.arrowsToDescendants?NSControlStateValueOn:NSControlStateValueOff;
     if (a==@selector(toggleGraphTags:)) item.state=self.graphOptions.showTags?NSControlStateValueOn:NSControlStateValueOff;

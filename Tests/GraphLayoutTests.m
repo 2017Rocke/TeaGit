@@ -942,9 +942,27 @@ static void CheckRichDiffPresentation(void) {
 }
 
 #ifndef TEAGIT_GRAPH_TEST_LIBRARY
+static void CheckStandaloneCompare(void) {
+    NSString *dir=[NSTemporaryDirectory() stringByAppendingPathComponent:NSUUID.UUID.UUIDString];
+    [NSFileManager.defaultManager createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
+    NSString *a=[dir stringByAppendingPathComponent:@"旧 配置"], *b=[dir stringByAppendingPathComponent:@"新 配置"];
+    [@"port=80\n" writeToFile:a atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    [@"port=443\n" writeToFile:b atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    NSError *error=nil; NSString *patch=TGLocalPatch(a,b,&error);
+    Check([patch containsString:@"-port=80"] && [patch containsString:@"+port=443"],@"standalone change direction");
+    TGFileCompareController *c=[[TGFileCompareController alloc] initWithLeft:a right:b patch:patch];
+    Check(c.hunkRows.count==1 && !c.rightScroll.hidden,@"standalone paired view");
+    c.mode.selectedSegment=1; [c changeMode:nil]; Check(c.rightScroll.hidden,@"standalone unified mode");
+    Check([TGLocalPatch(a,a,&error) isEqual:@""],@"equal standalone files");
+    [[NSData dataWithBytes:"a\0b" length:3] writeToFile:b atomically:YES];
+    Check(!TGLocalPatch(a,b,&error) && error!=nil,@"reject binary file");
+    [NSFileManager.defaultManager removeItemAtPath:dir error:nil];
+}
+
 int main(void) {
     @autoreleasepool {
         [NSApplication sharedApplication];
+        CheckStandaloneCompare();
         NSArray *settings=@[@"GraphShowTags",@"GraphShowBranchings",@"GraphArrowsToDescendants",@"GraphOverview"];
         NSMutableDictionary *saved=[NSMutableDictionary dictionary];
         for(NSString *key in settings) {saved[key]=[NSUserDefaults.standardUserDefaults objectForKey:key]?:NSNull.null;[NSUserDefaults.standardUserDefaults removeObjectForKey:key];}

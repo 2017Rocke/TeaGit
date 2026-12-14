@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDisplayName</key>
-	<string>TeaGit</string>
+	<string>TeaGit 文件对比实验版</string>
 	<key>CFBundleExecutable</key>
 	<string>TeaGit</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.teagit.app</string>
+	<string>com.teagit.app.filecompare-preview</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleIconFile</key>

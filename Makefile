@@ -19,7 +19,7 @@ OGDF_INCLUDES := -isystem Vendor/ogdf/include -isystem $(OGDF_BUILD)/include/ogd
 OGDF_LIBRARIES := $(OGDF_BUILD)/libOGDF.a $(OGDF_BUILD)/libCOIN.a
 APP_ICON := Resources/TeaGit.icns
 LAYOUT_RESOURCES := $(sort $(wildcard Resources/*) $(APP_ICON))
-APP_SOURCES := Sources/main.m Sources/TGGraphLayout.h Sources/TGGraphTools.inc Sources/TGRevisionBrowser.inc Sources/TGDiffPresentation.inc Sources/TGCommitLog.inc
+APP_SOURCES := Sources/main.m Sources/TGGraphLayout.h Sources/TGGraphTools.inc Sources/TGRevisionBrowser.inc Sources/TGDiffPresentation.inc Sources/TGCommitLog.inc Sources/TGFileCompare.inc
 
 .PHONY: all clean run self-test check icon public-check public-source doctor
 all: $(MACOS_DIR)/$(APP_NAME)
