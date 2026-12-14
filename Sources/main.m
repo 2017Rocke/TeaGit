@@ -1233,7 +1233,8 @@ static NSArray<NSString *> *TGNodeLabels(TGCommit *commit, TGGraphModel *model) 
                                                styleMask:(NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskResizable | NSWindowStyleMaskMiniaturizable)
                                                  backing:NSBackingStoreBuffered
                                                    defer:NO];
-    self.window.title = @"TeaGit 0.2.2";
+    NSString *version = [NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"];
+    self.window.title = version.length ? [@"TeaGit " stringByAppendingString:version] : @"TeaGit";
     self.window.releasedWhenClosed = NO;
     self.window.delegate = self;
     self.window.collectionBehavior |= NSWindowCollectionBehaviorFullScreenPrimary;
@@ -1249,13 +1250,19 @@ static NSArray<NSString *> *TGNodeLabels(TGCommit *commit, TGGraphModel *model) 
 
     NSTextField *title = [NSTextField labelWithString:@"TeaGit"];
     title.font = [NSFont systemFontOfSize:22 weight:NSFontWeightSemibold];
-    title.frame = NSMakeRect(20, 17, 120, 28);
+    title.frame = NSMakeRect(20, 17, 82, 28);
     [topBar addSubview:title];
 
-    self.repositoryLabel = [NSTextField labelWithString:@"Open a Git repository to inspect its branches"];
+    NSButton *compareButton = [NSButton buttonWithTitle:@"比较两个文件…" target:self action:@selector(compareTwoFiles:)];
+    compareButton.bezelStyle = NSBezelStyleRounded;
+    compareButton.frame = NSMakeRect(106, 15, 122, 28);
+    compareButton.toolTip = @"选择修改前、修改后的两个本地文件（⌘⇧O）";
+    [topBar addSubview:compareButton];
+
+    self.repositoryLabel = [NSTextField labelWithString:@"比较本地文件无需打开 Git 仓库"];
     self.repositoryLabel.textColor = [NSColor secondaryLabelColor];
     self.repositoryLabel.font = [NSFont systemFontOfSize:12];
-    self.repositoryLabel.frame = NSMakeRect(132, 19, content.bounds.size.width - 560, 24);
+    self.repositoryLabel.frame = NSMakeRect(238, 19, content.bounds.size.width - 666, 24);
     self.repositoryLabel.lineBreakMode = NSLineBreakByTruncatingMiddle;
     self.repositoryLabel.autoresizingMask = NSViewWidthSizable;
     [topBar addSubview:self.repositoryLabel];
