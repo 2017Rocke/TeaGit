@@ -13,7 +13,8 @@ empty :=
 space := $(empty) $(empty)
 OGDF_ARCHS := $(subst $(space),;,$(strip $(ARCHS)))
 
-CFLAGS := -fobjc-arc -Wall -Wextra -O2 -mmacosx-version-min=12.0 -isysroot $(SDKROOT) $(foreach arch,$(ARCHS),-arch $(arch))
+PATH_MAP := -ffile-prefix-map=$(CURDIR)=.
+CFLAGS := "$(PATH_MAP)" -fobjc-arc -Wall -Wextra -O2 -mmacosx-version-min=12.0 -isysroot $(SDKROOT) $(foreach arch,$(ARCHS),-arch $(arch))
 LDFLAGS := -framework Cocoa -framework QuartzCore -framework UniformTypeIdentifiers
 OGDF_INCLUDES := -isystem Vendor/ogdf/include -isystem $(OGDF_BUILD)/include/ogdf-release
 OGDF_LIBRARIES := $(OGDF_BUILD)/libOGDF.a $(OGDF_BUILD)/libCOIN.a
@@ -33,7 +34,7 @@ $(APP_ICON): Tools/GenerateAppIcon.m
 	iconutil --convert icns --output $@ $(BUILD_DIR)/TeaGit.iconset
 
 $(OGDF_BUILD)/libOGDF.a:
-	"$(CMAKE)" -S Vendor/ogdf -B $(OGDF_BUILD) -DCMAKE_BUILD_TYPE=Release '-DCMAKE_OSX_ARCHITECTURES=$(OGDF_ARCHS)' -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 -DOGDF_EXTRA_CXX_FLAGS= -DOGDF_EXTRA_CXX_FLAGS_RELEASE=
+	"$(CMAKE)" -S Vendor/ogdf -B $(OGDF_BUILD) -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS="$(PATH_MAP)"' '-DCMAKE_C_FLAGS="$(PATH_MAP)"' '-DCMAKE_OSX_ARCHITECTURES=$(OGDF_ARCHS)' -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 -DOGDF_EXTRA_CXX_FLAGS= -DOGDF_EXTRA_CXX_FLAGS_RELEASE=
 	"$(CMAKE)" --build $(OGDF_BUILD) --target OGDF --parallel $(BUILD_JOBS)
 
 $(BUILD_DIR)/TGGraphLayout.o: Sources/TGGraphLayout.mm Sources/TGGraphLayout.h $(OGDF_BUILD)/libOGDF.a
@@ -95,3 +96,13 @@ public-source:
 
 doctor:
 	bash Tools/doctor.sh "$(CMAKE)"
+
+# Use an empty BUILD_DIR for release candidates; never reuse cached static libraries.
+.PHONY: app-zip-check
+app-zip-check: all
+	codesign --verify --deep --strict $(APP_BUNDLE)
+	@set -eu; temp=$$(mktemp -d "$(abspath $(BUILD_DIR))/package.XXXXXX"); \
+	trap 'rm -f "$$temp/app.zip"; rmdir "$$temp"' EXIT; \
+	(cd "$(BUILD_DIR)" && zip -q -X -r "$$temp/app.zip" TeaGit.app); \
+	python3 Tools/check_app_zip.py "$$temp/app.zip"; \
+	mv "$$temp/app.zip" "$(BUILD_DIR)/TeaGit-macOS.zip"

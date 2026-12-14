@@ -17,7 +17,7 @@ jobs:
       - name: Check tracked source and dependencies
         run: python3 Tools/prepare_public.py --staged
       - name: Test publication guard
-        run: python3 -m unittest discover -s Tests -p 'test_public_source.py'
+        run: python3 -m unittest discover -s Tests -p 'test_*.py'
       - name: Install build dependency
         run: command -v cmake >/dev/null || brew install cmake
       - name: Check developer build environment
@@ -26,5 +26,7 @@ jobs:
         run: make
       - name: Verify application signature
         run: codesign --verify --deep --strict build/TeaGit.app
+      - name: Check packaged app for sensitive files and build paths
+        run: make app-zip-check
       # AppKit window tests run in a local logged-in desktop session (make check).
       # This workflow needs no repository secret and does not publish a release.

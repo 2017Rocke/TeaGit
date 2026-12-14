@@ -1,4 +1,4 @@
-# TeaGit 0.2.3
+# TeaGit 0.2.5
 
 项目仓库：[2017Rocke/TeaGit](https://github.com/2017Rocke/TeaGit)。
 

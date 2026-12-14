@@ -82,3 +82,15 @@ OGDF 固定提交：`17f045b131851f5d32af184d5a7a864cec2bfc27`。保留 `Vendor/
 - [GNU LGPL 2.1 官方全文](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt)
 
 本次没有发布 GitHub 仓库或对外分发应用；这些资料也不代表已经完成商业名称、专利或全部代码权属的审查。
+
+## 发布候选包的本地路径检查
+
+在独立工作树中选择一个**尚不存在**的构建目录（以下为示例），从内置源码重建 COIN、OGDF 和应用，不复制其他工作树的静态库。`make clean` 不会删除依赖库，不能替代干净构建。
+
+```sh
+candidate=build/rc-0.2.5
+test ! -e "$candidate" && make BUILD_DIR="$candidate" app-zip-check
+make BUILD_DIR="$candidate" check
+```
+
+`app-zip-check` 先验证本地签名，再创建不含扩展元数据的 ZIP，解压读取每个文件，检查文件清单、资源是否与源码一致，以及包括可执行文件在内的常见凭据特征和个人目录路径。只有通过后才把本次 ZIP 移到构建目录下的 `TeaGit-macOS.zip`。不要发布失败构建、临时 ZIP 或旧构建目录的包。该检查不等于公证、全面保密审计或许可授权；源码包也需要独立核对。
