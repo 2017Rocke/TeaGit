@@ -1826,6 +1826,7 @@ static NSArray<NSString *> *TGNodeLabels(TGCommit *commit, TGGraphModel *model) 
 @end
 
 #include "TGRevisionBrowser.inc"
+#include "TGFileCompare.inc"
 #include "TGCommitLog.inc"
 #include "TGGraphTools.inc"
 
