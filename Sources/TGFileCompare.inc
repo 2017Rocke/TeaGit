@@ -33,12 +33,13 @@ static NSString *TGLocalPatch(NSString *left, NSString *right, NSError **error) 
 @implementation TGFileCompareController
 - (void)reloadFiles {} // No repository query in the superclass initializer.
 - (void)layoutInterface {
-    [super layoutInterface]; self.split.hidden=YES;
+    [super layoutInterface];
+    if (self.detail.superview!=self.root) return;
     self.detail.frame=NSMakeRect(0,0,self.root.bounds.size.width,MAX(100,self.root.bounds.size.height-94)); [self layoutDetail];
 }
 - (instancetype)initWithLeft:(NSString *)left right:(NSString *)right patch:(NSString *)patch {
     if (!(self=[super initWithService:nil revision:left other:right])) return nil;
-    [self.detail removeFromSuperview]; [self.root addSubview:self.detail]; [self layoutInterface];
+    self.split.delegate=nil; self.split.hidden=YES; [self.detail removeFromSuperview]; [self.root addSubview:self.detail]; [self layoutInterface];
     self.window.title=@"TeaGit 实验版 · 文件对比"; self.titleLabel.stringValue=@"本地文件对比";
     self.subtitleLabel.stringValue=@"只读 · UTF-8 · 保留空白和缩进差异";
     self.fileTitle.stringValue=[NSString stringWithFormat:@"%@ → %@",left.lastPathComponent,right.lastPathComponent];
