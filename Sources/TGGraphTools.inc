@@ -108,8 +108,9 @@ static NSData *TGGraphExportData(TGGraphCanvasView *view, NSString *ext) {
     overview.graph=self.graphView;overview.scroll=self.graphScrollView;overview.autoresizingMask=NSViewMinXMargin|NSViewMaxYMargin;overview.hidden=![NSUserDefaults.standardUserDefaults boolForKey:@"GraphOverview"];
     self.graphView.arrowsToDescendants=[NSUserDefaults.standardUserDefaults boolForKey:@"GraphArrowsToDescendants"];
     self.graphOverview=overview;[self.graphWorkspace addSubview:overview];
-    NSMenu *main=[NSMenu new],*appMenu=[NSMenu new],*edit=[NSMenu new];NSMenuItem *appItem=[NSMenuItem new],*editItem=[[NSMenuItem alloc] initWithTitle:@"编辑" action:nil keyEquivalent:@""],*graphItem=[[NSMenuItem alloc] initWithTitle:@"关系图" action:nil keyEquivalent:@""];
-    appItem.submenu=appMenu;editItem.submenu=edit;graphItem.submenu=[self graphToolsMenu];[main addItem:appItem];[main addItem:editItem];[main addItem:graphItem];
+    NSMenu *main=[NSMenu new],*appMenu=[NSMenu new],*fileMenu=[NSMenu new],*edit=[NSMenu new];NSMenuItem *appItem=[NSMenuItem new],*fileItem=[[NSMenuItem alloc] initWithTitle:@"文件" action:nil keyEquivalent:@""],*editItem=[[NSMenuItem alloc] initWithTitle:@"编辑" action:nil keyEquivalent:@""],*graphItem=[[NSMenuItem alloc] initWithTitle:@"关系图" action:nil keyEquivalent:@""];
+    appItem.submenu=appMenu;fileItem.submenu=fileMenu;editItem.submenu=edit;graphItem.submenu=[self graphToolsMenu];[main addItem:appItem];[main addItem:fileItem];[main addItem:editItem];[main addItem:graphItem];
+    NSMenuItem *compareFiles=[fileMenu addItemWithTitle:@"比较两个文件…" action:@selector(compareTwoFiles:) keyEquivalent:@"o"]; compareFiles.keyEquivalentModifierMask=NSEventModifierFlagCommand|NSEventModifierFlagShift; compareFiles.target=self; [fileMenu addItem:NSMenuItem.separatorItem]; [fileMenu addItemWithTitle:@"关闭窗口" action:@selector(performClose:) keyEquivalent:@"w"];
     [appMenu addItemWithTitle:@"关于 TeaGit" action:@selector(orderFrontStandardAboutPanel:) keyEquivalent:@""];[appMenu addItem:NSMenuItem.separatorItem];[appMenu addItemWithTitle:@"退出 TeaGit" action:@selector(terminate:) keyEquivalent:@"q"];
     for (NSArray *entry in @[@[@"剪切",@"cut:",@"x"],@[@"复制",@"copy:",@"c"],@[@"粘贴",@"paste:",@"v"],@[@"全选",@"selectAll:",@"a"]]) [edit addItemWithTitle:entry[0] action:NSSelectorFromString(entry[1]) keyEquivalent:entry[2]];
     NSMenuItem *find=[edit addItemWithTitle:@"查找…" action:@selector(findInGraph:) keyEquivalent:@"f"];find.target=self;
@@ -139,6 +140,7 @@ static NSData *TGGraphExportData(TGGraphCanvasView *view, NSString *ext) {
 - (TGCommit *)graphSecondCommit { NSInteger i=self.graphView.secondarySelectedRow;return i>=0 && i<(NSInteger)self.graphView.model.commits.count?self.graphView.model.commits[i]:nil; }
 - (BOOL)validateMenuItem:(NSMenuItem *)item {
     SEL a=item.action;
+    if (a==@selector(compareTwoFiles:)) return YES;
     if (a==@selector(toggleGraphOverview:)) item.state=self.graphOverview.hidden?NSControlStateValueOff:NSControlStateValueOn;
     if (a==@selector(toggleGraphArrows:)) item.state=self.graphView.arrowsToDescendants?NSControlStateValueOn:NSControlStateValueOff;
     if (a==@selector(toggleGraphTags:)) item.state=self.graphOptions.showTags?NSControlStateValueOn:NSControlStateValueOff;
@@ -181,7 +183,13 @@ static NSData *TGGraphExportData(TGGraphCanvasView *view, NSString *ext) {
 - (void)compareSelectedGraph:(id)sender { (void)sender;if(self.graphSecondCommit) [self openRevisionBrowserWithOther:self.graphSecondCommit.oid]; }
 - (void)compareGraphWithHEAD:(id)sender { (void)sender;[self openRevisionBrowserWithOther:@"HEAD"]; }
 - (void)compareGraphWithWorktree:(id)sender { (void)sender;[self openRevisionBrowserWithOther:@""]; }
-- (void)showGraphLog:(id)sender { (void)sender;if(self.graphSelectedCommit) [self runGraphRead:@[@"log",@"--no-color",@"--format=fuller",self.graphSelectedCommit.oid,@"--"] title:@"提交日志"]; }
+- (void)showGraphLog:(id)sender {
+    (void)sender; TGCommit *commit = self.graphSelectedCommit; if (!commit || !self.service) return;
+    TGRef *ref = TGNodeRefs(commit,self.graphView.model).firstObject;
+    TGCommitLogBrowser *browser = [[TGCommitLogBrowser alloc] initWithService:self.service revision:commit.oid label:ref.name ?: commit.shortOID];
+    if (!self.graphBrowsers) self.graphBrowsers = [NSMutableArray array];
+    [self.graphBrowsers addObject:browser]; browser.window.delegate = self; [browser showWindow:nil];
+}
 - (void)browseGraphRevision:(id)sender { (void)sender;[self openRevisionBrowserWithOther:nil]; }
 - (void)copyGraphOID:(id)sender { (void)sender;if (!self.graphSelectedCommit) return;[NSPasteboard.generalPasteboard clearContents];[NSPasteboard.generalPasteboard setString:self.graphSelectedCommit.oid forType:NSPasteboardTypeString]; }
 - (void)copyGraphRefs:(id)sender { (void)sender;if (!self.graphSelectedCommit) return;[NSPasteboard.generalPasteboard clearContents];[NSPasteboard.generalPasteboard setString:(self.graphSelectedCommit.refs.count?[[self.graphSelectedCommit.refs valueForKey:@"name"] componentsJoinedByString:@"\n"]:self.graphSelectedCommit.oid) forType:NSPasteboardTypeString]; }
